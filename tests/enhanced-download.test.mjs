@@ -9,7 +9,10 @@ const DEFAULT_ENHANCE_SETTINGS = {
 	stallTimeoutSec: 15,
 	maxRetry: 8,
 	diskStream: true,
-	diskBufferMB: 128
+	diskBufferMB: 128,
+	baiduBreak: true,
+	baiduThreads: 64,
+	baiduChunkMB: 0.25
 };
 
 function md5Win(win, bytes) {
@@ -412,6 +415,82 @@ test("原始旧版脚本在同一分片 mock 下能正常初始化（测试环�
 	const env = await runOriginal({ autoInit: false });
 	try {
 		assert.equal(typeof env.app.base.download, "function");
+	} finally {
+		env.cleanup();
+	}
+});
+
+test("百度破壁模式：默认 64 路并发 + 256KB 短分片，短时间发起全部独立连接并正确拼装", async () => {
+	const SIZE = 8 * 1024 * 1024; // 8MB -> 32 个 256KB 分片
+	const networkPlan = [
+		{ match: "dl.test/baidu-break.bin", exactRange: "bytes=0-0", status: 206, responseHeaders: rangeHeaders(SIZE) },
+		// 每次响应固定 2 秒（虚拟时钟）：按 2s 自适应周期计算，分片大小稳定在 0.25MB
+		{ match: "dl.test/baidu-break.bin", status: 206, rangeBinary: true, size: SIZE, delayMs: 2000 }
+	];
+	const env = await runRefactored({
+		autoInit: false,
+		url: "https://pan.baidu.com/disk/main",
+		storage: { setting_enhance_download: { ...DEFAULT_ENHANCE_SETTINGS, diskStream: false } },
+		networkPlan
+	});
+	try {
+		const b = env.app.base;
+		b.initDefaultConfig();
+		const p = b.download("https://dl.test/baidu-break.bin", { "User-Agent": "pan.baidu.com" }, {
+			index: "bd", name: "baidu-break.bin", size: SIZE
+		});
+		// 给探针与各 worker 足够的微任务/虚拟时钟启动，但远不到分片响应时间
+		await env.tick(100, 8);
+		const started = parseRangesFromLogs(env.getLogs(), true);
+		assert.ok(started.length >= 64, `百度破壁模式应同时发起 64 路独立连接（实际首批 ${started.length} 个）`);
+
+		const res = await env.settle(p, 60000);
+		assert.equal(res.status, "fulfilled", JSON.stringify(res));
+		assert.equal(res.value.response.size, SIZE, "拼装后的文件大小必须完整");
+
+		const intervals = parseRangesFromLogs(env.getLogs(), true);
+		assert.ok(intervals.length > 32, `8MB 应被切成大量小分片（实际 ${intervals.length} 片）`);
+		const sorted = intervals.slice().sort((a, b) => a.start - b.start);
+		let cursor = 0;
+		for (const iv of sorted) {
+			const len = iv.end - iv.start + 1;
+			assert.ok(len <= 256 * 1024, `分片大小不得超过 256KB（实际 ${len}）`);
+			assert.equal(iv.start, cursor, "分片区间必须连续不重叠");
+			cursor = iv.end + 1;
+		}
+		assert.equal(cursor, SIZE, "分片末尾必须精确到达文件末尾");
+
+		const chunkReq = env.getLogs().gmXhr.find(rec => rec.headers?.Range && rec.headers.Range !== "bytes=0-0" && String(rec.url).includes("baidu-break.bin"));
+		assert.equal(String(chunkReq.headers["Cache-Control"] || "").toLowerCase(), "no-cache", "百度直链分片请求附带 no-cache");
+		assert.equal(env.app.base.download.taskCount, 0);
+		assert.equal(env.app.base.download.active, 0);
+	} finally {
+		env.cleanup();
+	}
+});
+
+test("关闭百度破壁模式后恢复用户设置的 8 线程 / 1MB 分片", async () => {
+	const SIZE = 4 * 1024 * 1024;
+	const networkPlan = [
+		{ match: "dl.test/normal.bin", exactRange: "bytes=0-0", status: 206, responseHeaders: rangeHeaders(SIZE) },
+		{ match: "dl.test/normal.bin", status: 206, rangeBinary: true, size: SIZE, delayMs: 2000 }
+	];
+	const env = await runRefactored({
+		autoInit: false,
+		storage: { setting_enhance_download: { ...DEFAULT_ENHANCE_SETTINGS, baiduBreak: false, diskStream: false } },
+		networkPlan
+	});
+	try {
+		const p = env.app.base.download("https://dl.test/normal.bin", { "User-Agent": "pan.baidu.com" }, {
+			index: "nb", name: "normal.bin", size: SIZE
+		});
+		await env.tick(100, 8);
+		const started = parseRangesFromLogs(env.getLogs(), true);
+		assert.ok(started.length <= 8, `关闭破壁模式后仅按默认 8 线程启动（实际 ${started.length} 个）`);
+		const res = await env.settle(p, 60000);
+		assert.equal(res.status, "fulfilled", JSON.stringify(res));
+		const intervals = parseRangesFromLogs(env.getLogs(), true);
+		assert.ok(Math.max(...intervals.map(iv => iv.end - iv.start + 1)) > 256 * 1024, "关闭破壁模式后分片会自适应增大到远大于 256KB");
 	} finally {
 		env.cleanup();
 	}

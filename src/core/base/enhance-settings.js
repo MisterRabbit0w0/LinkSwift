@@ -33,6 +33,9 @@ export function getEnhanceSettings(extra = {}) {
 		stallTimeout: clampNumber(merged.stallTimeoutSec, 3, 300, DEFAULT_ENHANCE_SETTINGS.stallTimeoutSec) * 1000,
 		maxRetry: Math.round(clampNumber(merged.maxRetry, 1, 30, DEFAULT_ENHANCE_SETTINGS.maxRetry)),
 		diskStream: merged.diskStream !== false,
-		diskBufferBytes: clampNumber(merged.diskBufferMB, 16, 1024, DEFAULT_ENHANCE_SETTINGS.diskBufferMB) * 1024 * 1024
+		diskBufferBytes: clampNumber(merged.diskBufferMB, 16, 1024, DEFAULT_ENHANCE_SETTINGS.diskBufferMB) * 1024 * 1024,
+		baiduBreak: merged.baiduBreak !== false,
+		baiduThreads: Math.round(clampNumber(merged.baiduThreads, 4, 64, DEFAULT_ENHANCE_SETTINGS.baiduThreads)),
+		baiduChunk: clampNumber(merged.baiduChunkMB, 0.25, 8, DEFAULT_ENHANCE_SETTINGS.baiduChunkMB) * 1024 * 1024
 	};
 }

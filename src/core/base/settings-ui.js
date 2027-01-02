@@ -419,6 +419,18 @@ export const settingsUiMethods = {
 					<div>优先直写硬盘（低内存占用）</div>
 					<input type="checkbox" class="${mount} input swal2-checkbox" data-enhance-key="diskStream" style="width:20px;height:20px">
 				</label>
+				<label class="${mount} setting-item tip enhance-setting-row" data-title="自动对百度网盘直链启用破壁模式：多路独立连接 + 短分片持续新建连接，突破百度按单连接限速；若账号被总量封顶（约 150KB/s）则只能吃满上限">
+					<div>百度网盘破壁模式（多连接 + 短分片）</div>
+					<input type="checkbox" class="${mount} input swal2-checkbox" data-enhance-key="baiduBreak" style="width:20px;height:20px">
+				</label>
+				<label class="${mount} setting-item tip enhance-setting-row" data-title="百度破壁模式的单任务并发连接数（4–64）。连接越多越能叠加单连接限速额度，但过高可能触发百度风控">
+					<div>百度模式连接数</div>
+					<input type="number" min="4" max="64" step="1" class="${mount} input swal2-input" data-enhance-key="baiduThreads" data-min="4" data-max="64">
+				</label>
+				<label class="${mount} setting-item tip enhance-setting-row" data-title="百度破壁模式的分片大小上限（0.25–8 MB）。越小则新建连接越频繁，越容易吃到每条新连接的初始突发额度，但请求开销也越大">
+					<div>百度模式分片大小上限 (MB)</div>
+					<input type="number" min="0.25" max="8" step="0.25" class="${mount} input swal2-input" data-enhance-key="baiduChunkMB" data-min="0.25" data-max="8">
+				</label>
 				<div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:10px">
 					<button type="button" class="${mount} btn default reset-enhance-btn">恢复默认</button>
 					<span style="font-size:12px;opacity:.75">修改即时自动保存，下次下载生效</span>

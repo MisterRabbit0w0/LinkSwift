@@ -92,6 +92,22 @@ function getByteLength(data) {
 	return 0;
 }
 
+/**
+ * 判断是否为百度网盘直链下载。
+ * 百度非会员直链常按「单条 TCP 连接」限速（约 13–50 KB/s），多开独立连接可以叠加；
+ * 通过请求头 UA 或下载域名识别，避免影响其他网盘。
+ */
+function isBaiduDownload(url, headers) {
+	const ua = String(headers?.["User-Agent"] || headers?.["user-agent"] || "").trim().toLowerCase();
+	if (ua === "pan.baidu.com") return true;
+	try {
+		const host = new URL(url, "https://pan.baidu.com").hostname.toLowerCase();
+		return /(^|\.)(baidu\.com|baidupcs\.com|bdstatic\.com)$/.test(host);
+	} catch {
+		return false;
+	}
+}
+
 function wakeAll(wakeSet) {
 	for (const fn of Array.from(wakeSet)) {
 		try { fn(); } catch { /* 唤醒回调不抛出 */ }
@@ -345,6 +361,17 @@ export const enhancedDownloadMethods = {
 		if (extra.maxChunk) settings.maxChunk = Math.max(settings.minChunk, clampNumber(extra.maxChunk, 32 * 1024, 512 * 1024 * 1024, settings.maxChunk));
 		if (extra.retry) settings.maxRetry = Math.round(clampNumber(extra.retry, 1, 50, settings.maxRetry));
 		const targetDuration = extra.duration || 2.0;
+
+		// 百度网盘破壁模式：默认 64 路独立连接 + 256KB 短分片。
+		// 非会员直链按单连接限速时，每条新连接都能吃到初始突发额度，多连接叠加后榨干可用带宽；
+		// 若服务端对账号总量封顶（约 150 KB/s），则并发会自动填满该上限而不会更慢。
+		if (settings.baiduBreak && isBaiduDownload(url, headers)) {
+			settings.threads = Math.max(settings.threads, settings.baiduThreads);
+			settings.globalThreads = Math.max(settings.globalThreads, settings.threads);
+			settings.minChunk = settings.baiduChunk;
+			settings.maxChunk = settings.baiduChunk;
+			if (!headers["Cache-Control"]) headers["Cache-Control"] = "no-cache";
+		}
 
 		globalSemaphore.max = settings.globalThreads;
 		globalSemaphore.drain();

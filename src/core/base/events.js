@@ -229,6 +229,18 @@ export const eventMethods = {
 				console.info(e, temp, base.isType(temp.main?.getLink));
 				if (!temp.mode) return;
 				if (!base.isType(temp.main?.getLink).includes("function")) return;
+				if (temp.mode === "youth") {
+					const confirmed = await Swal.fire({
+						...temp.swalDefault,
+						title: "青春版不限速下载",
+						html: "将把所选文件导入 <strong>百度网盘青春版</strong>（10GB 独立空间、官方不限速），再从青春版获取直链下载。<br/><br/><span style=\"color:#e6a23c\">注意：每次导入会消耗 1 次终身导入机会（每个账号共 3 次），导入后的文件占用青春版容量。</span>",
+						icon: "warning",
+						showCancelButton: true,
+						confirmButtonText: "开始导入并下载",
+						cancelButtonText: "取消"
+					});
+					if (!confirmed?.isConfirmed) return;
+				}
 				Swal.fire({
 					...temp.swalDefault,
 					showConfirmButton: false,

@@ -281,7 +281,11 @@ export const DEFAULT_ENHANCE_SETTINGS = Object.freeze({
 	stallTimeoutSec: 15,
 	maxRetry: 8,
 	diskStream: true,
-	diskBufferMB: 128
+	diskBufferMB: 128,
+	// 百度网盘破壁模式：绕过单连接限速（多连接 + 短分片持续新建连接，吃满单连接突发额度）
+	baiduBreak: true,
+	baiduThreads: 64,
+	baiduChunkMB: 0.25
 });
 
 export { config };

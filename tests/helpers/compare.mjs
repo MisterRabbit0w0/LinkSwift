@@ -88,7 +88,8 @@ export function normalizeIntentionalAdditions(node) {
 				.replace(/<label[^>]*enhance-setting-row[\s\S]*?<\/label>\s*/g, "")
 				.replace(/<button[^>]*listener-enhance-settings[\s\S]*?<\/button>\s*/g, "")
 				.replace(/<label[^>]*push-auto-setting-row[\s\S]*?<\/label>/g, "")
-				.replace(/<(li|div|a)[^>]*data-mode="idm"[\s\S]*?<\/\1>/g, "");
+				.replace(/<(li|div|a)[^>]*data-mode="idm"[\s\S]*?<\/\1>/g, "")
+				.replace(/[ \t]*\r?\n?[ \t]*<(li|div|a)[^>]*data-mode="youth"[\s\S]*?<\/\1>/g, "");
 		}
 		return node;
 	}

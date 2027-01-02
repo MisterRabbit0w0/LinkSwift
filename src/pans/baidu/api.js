@@ -7,6 +7,7 @@ import { config } from "../../core/config.js";
 import { message } from "../../core/message.js";
 import { $doc, temp } from "../../core/state.js";
 import { download } from "../../download/index.js";
+import { getYouthLink } from "./youth.js";
 
 export const apiMethods = {
 		async getToken() {
@@ -246,6 +247,14 @@ export const apiMethods = {
 		},
 
 		async getLink() {
+			// 青春版不限速通道：把普通网盘文件导入青春版，再取青春版直链
+			if (temp.mode === "youth") {
+				if (temp.page !== "home" && temp.page !== "main") {
+					throw new Error("提示：<br/>青春版不限速仅支持在百度网盘主页勾选文件后使用，请先将分享文件保存到网盘~");
+				}
+				return await getYouthLink(this);
+			}
+
 			let token = base.getValue("baidu_access_token") || await this.getToken().catch(e => {
 				if (e instanceof Error) throw e;
 				throw new Error(e?.message || base.toString(e) || "[百度网盘] 获取令牌失败");

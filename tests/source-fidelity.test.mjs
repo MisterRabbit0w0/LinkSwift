@@ -284,7 +284,9 @@ const EXPECTED_CHANGED_LABELS = [
 	"base.showIDMSetting",
 	"base.showAria2Setting",
 	"download.tools.sendTo.idm",
-	"download.tools.sendTo.aria2"
+	"download.tools.sendTo.aria2",
+	"$baidu.getLink",
+	"$baidu.addButton"
 ];
 
 test("源码级 Token 流审计：除已抽取为独立资源/模板的位置外，所有方法体与原脚本逐 token 一致", () => {
