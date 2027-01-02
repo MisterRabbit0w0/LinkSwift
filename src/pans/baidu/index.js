@@ -14,7 +14,6 @@ export const $baidu = {
 	greenerPage: pageMethods.greenerPage,
 	beautifyPage: pageMethods.beautifyPage,
 	addButton: buttonMethods.addButton,
-	addInitButton: buttonMethods.addInitButton,
 	getFilesUrl: apiMethods.getFilesUrl,
 	getShareFilesUrl: apiMethods.getShareFilesUrl,
 	getFilesList: apiMethods.getFilesList,

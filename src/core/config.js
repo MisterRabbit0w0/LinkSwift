@@ -11,11 +11,6 @@ import { IDM_ICON } from "../assets/icons.js";
 	 */
 	const config = {
 		base: {
-			num: "865746",
-			license: "AGPL3",
-			service: {
-				account: "https://pic.rmb.bdstatic.com/bjh/8b9e14345b3cdf96aedac2f3971adcb02681.png"
-			},
 			dom: {
 				footer: `o(≧▽≦)o 十分感谢您的支持！来给此项目一个 <a href="https://github.com/hmjz100/LinkSwift" target="_blank" class="pl-a" data-no-instant="1"><svg class="pl-icon"><use xlink:href="#pl-icon-fa-star"></use></svg>Star</a> 吧~`,
 				method: {

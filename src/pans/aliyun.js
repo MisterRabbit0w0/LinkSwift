@@ -111,22 +111,6 @@ export const $aliyun = {
 				element.prepend($button);
 			});
 		},
-		addInitButton() {
-			const $button = $(`<div class="ali-button pl-button-init"><span data-role="icon" data-render-as="svg" class="icon" style="display:flex;align-items:center">${temp.main.svg}点我点亮</span></div>`);
-			$button.click(base.showInitDialog);
-			base.waitForKeyElements(config.$aliyun.mount.home, (element) => {
-				temp.page = temp.main.detectPage();
-				if ($(".pl-button-init").length > 0 || !temp.page || temp.page !== "home") return;
-				$button.css({ "width": "auto" });
-				element.append($button);
-			});
-			base.waitForKeyElements(config.$aliyun.mount.share, (element) => {
-				temp.page = temp.main.detectPage();
-				if ($(".pl-button-init").length > 0 || !temp.page || temp.page !== "share") return;
-				$button.css({ "margin-right": "10px", "height": "36px", "padding": "1px 30px", "width": "auto" });
-				element.prepend($button);
-			});
-		},
 		async getLink() {
 			const reactDomGrid = document.querySelector(config.$aliyun.mount.grid);
 			if (reactDomGrid) {
@@ -273,11 +257,7 @@ export const $aliyun = {
 		},
 		async initPanLinker() {
 			base.registerMenuCommand();
-			if (config.base.num === base.getValue("setting_init").code || config.base.license === base.getValue("setting_init").license) {
-				this.addButton();
-			} else {
-				this.addInitButton();
-			}
+			this.addButton();
 			this.addPageListener();
 		},
 	};

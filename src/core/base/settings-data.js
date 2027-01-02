@@ -165,10 +165,6 @@ export const settingsDataMethods = {
 					value: "wc"
 				},
 				{
-					name: "setting_init",
-					value: { code: "", license: "", version: "" }
-				},
-				{
 					name: "setting_ui_theme",
 					value: {
 						color: "#574AB8",

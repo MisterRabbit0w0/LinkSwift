@@ -193,11 +193,7 @@ export const eventMethods = {
 			});
 			$doc.on("click", ".listener-unregister", async (e) => {
 				e.preventDefault();
-				message.warning("正在“注入”设置项目...");
-				const list = base.getValue("setting_init");
-				delete list.code;
-				delete list.license;
-				base.setValue("setting_init", list);
+				message.warning("正在清除缓存的授权令牌...");
 				base.delValue("baidu_access_token");
 				base.delValue("quark_social_token");
 				location.reload();

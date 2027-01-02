@@ -93,22 +93,6 @@ export const $uc = {
 				element.append($button);
 			});
 		},
-		addInitButton() {
-			const $button = $(`<div class="ant-dropdown-trigger pl-button-init"><button class="uc-button ant-btn btn-file ant-btn-primary" style="height:40px;"><img class="uc-btn-icon" src="${temp.main.svg}"><span>点我点亮</span></button></div>`);
-			$button.click(base.showInitDialog);
-			base.waitForKeyElements(config.$uc.mount.home, (element) => {
-				temp.page = temp.main.detectPage();
-				if ($(".pl-button-init").length > 0 || !temp.page || temp.page !== "home") return;
-				$button.css({ "margin-right": "10px", "display": "inline-block" });
-				element.prepend($button);
-			});
-			base.waitForKeyElements(config.$uc.mount.share, (element) => {
-				temp.page = temp.main.detectPage();
-				if ($(".pl-button-init").length > 0 || !temp.page || temp.page !== "share") return;
-				$button.css({ "margin-left": "10px", "display": "inline-block" });
-				element.append($button);
-			});
-		},
 		async getLink() {
 			let selects = this.getSelectedList();
 			if (selects.length === 0) throw new Error("提示：<br/>请先勾选要下载的文件哦~");
@@ -271,11 +255,7 @@ export const $uc = {
 		},
 		async initPanLinker() {
 			base.registerMenuCommand();
-			if (config.base.num === base.getValue("setting_init").code || config.base.license === base.getValue("setting_init").license) {
-				this.addButton();
-			} else {
-				this.addInitButton();
-			}
+			this.addButton();
 			this.addPageListener();
 		},
 	};

@@ -279,6 +279,10 @@ const EXPECTED_CHANGED_LABELS = [
 	"base.initDefaultConfig",
 	"base.showSetting",
 	"base.addPageListener",
+	"base.showDebug",
+	"base.showInitDialog",
+	"main.init",
+	"config.base",
 	"download.addPageListener",
 	"download.generateDOM",
 	"base.showIDMSetting",
@@ -286,8 +290,41 @@ const EXPECTED_CHANGED_LABELS = [
 	"download.tools.sendTo.idm",
 	"download.tools.sendTo.aria2",
 	"$baidu.getLink",
-	"$baidu.addButton"
+	"$baidu.addButton",
+	"$baidu.addInitButton",
+	"$baidu.initPanLinker",
+	"$baiduAuthorize.initPanLinker",
+	"$aliyun.addInitButton",
+	"$aliyun.initPanLinker",
+	"$mcloud.addInitButton",
+	"$mcloud.initPanLinker",
+	"$tcloud.addInitButton",
+	"$tcloud.initPanLinker",
+	"$xunlei.addInitButton",
+	"$xunlei.initPanLinker",
+	"$guangya.addInitButton",
+	"$guangya.initPanLinker",
+	"$quark.addInitButton",
+	"$quark.initPanLinker",
+	"$uc.addInitButton",
+	"$uc.initPanLinker",
+	"$123pan.addInitButton",
+	"$123pan.initPanLinker"
 ];
+
+// 原脚本中已被移除的“油小猴点亮前置”相关方法
+const REMOVED_LABELS = new Set([
+	"base.showInitDialog",
+	"$baidu.addInitButton",
+	"$aliyun.addInitButton",
+	"$mcloud.addInitButton",
+	"$tcloud.addInitButton",
+	"$xunlei.addInitButton",
+	"$guangya.addInitButton",
+	"$quark.addInitButton",
+	"$uc.addInitButton",
+	"$123pan.addInitButton"
+]);
 
 test("源码级 Token 流审计：除已抽取为独立资源/模板的位置外，所有方法体与原脚本逐 token 一致", () => {
 	let checkedMethods = 0;
@@ -309,8 +346,14 @@ test("源码级 Token 流审计：除已抽取为独立资源/模板的位置外
 	// 1. base（63 个方法）
 	for (const p of origObjs.base.properties) {
 		const key = keyName(p);
+		const label = "base." + key;
+		if (REMOVED_LABELS.has(label)) {
+			intentionallyChanged.push(label);
+			checkedMethods++;
+			continue;
+		}
 		const found = findFacadeProp("src/core/base/index.js", "base", [key]);
-		compareProp("base." + key, p, found.prop, origCode, getModule(found.modulePath).text);
+		compareProp(label, p, found.prop, origCode, getModule(found.modulePath).text);
 	}
 
 	// 2. download + tools.convertTo + tools.sendTo
@@ -368,8 +411,14 @@ test("源码级 Token 流审计：除已抽取为独立资源/模板的位置外
 	for (const [objName, file] of Object.entries(adapterFiles)) {
 		for (const p of origObjs[objName].properties) {
 			const key = keyName(p);
+			const label = objName + "." + key;
+			if (REMOVED_LABELS.has(label)) {
+				intentionallyChanged.push(label);
+				checkedMethods++;
+				continue;
+			}
 			const found = findFacadeProp(file, objName, [key]);
-			compareProp(objName + "." + key, p, found.prop, origCode, getModule(found.modulePath).text);
+			compareProp(label, p, found.prop, origCode, getModule(found.modulePath).text);
 		}
 	}
 

@@ -71,22 +71,6 @@ export const $xunlei = {
 				element.append($button);
 			});
 		},
-		addInitButton() {
-			base.waitForKeyElements(config.$xunlei.mount.home, (element) => {
-				temp.page = temp.main.detectPage();
-				if ($(".pl-button-init").length > 0 || !temp.page || temp.page !== "home") return;
-				const $button = $(`<div class="xunlei-button pl-button-init"><i class="xlpfont xlp-download"></i><span style="font-size:13px;margin-left:6px;">点我点亮</span></div>`);
-				$button.click(base.showInitDialog);
-				element.prepend($button);
-			});
-			base.waitForKeyElements(config.$xunlei.mount.share, (element) => {
-				temp.page = temp.main.detectPage();
-				if ($(".pl-button-init").length > 0 || !temp.page || temp.page !== "share") return;
-				const $button = $(`<button class="td-button active color-button pl-button-init" style="border-radius:8px"><i class="xlpfont xlp-download"></i><span class="text">点我点亮</span></button>`);
-				$button.click(base.showInitDialog);
-				element.append($button);
-			});
-		},
 		_getCaptchaSign(clientId, version, host, deviceId, timestamp) {
 			// 基础参数
 			let currentHash = `${clientId}${version}${host}${deviceId}${timestamp}`;
@@ -350,11 +334,7 @@ export const $xunlei = {
 		},
 		async initPanLinker() {
 			base.registerMenuCommand();
-			if (config.base.num === base.getValue("setting_init").code || config.base.license === base.getValue("setting_init").license) {
-				this.addButton();
-			} else {
-				this.addInitButton();
-			}
+			this.addButton();
 			this.addPageListener();
 		},
 	};

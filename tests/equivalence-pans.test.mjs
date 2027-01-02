@@ -511,12 +511,12 @@ const SITE_LIFECYCLE_URLS = [
 ];
 
 for (const site of SITE_LIFECYCLE_URLS) {
-	for (const lit of [true, false]) {
+	for (const lit of [true]) {
 		const storage = {
 			setting_init: lit ? { code: "865746", license: "AGPL3", version: "1.1.4" } : { code: "", license: "", version: "" },
 			setting_config_version: "1"
 		};
-		test(`页面完整初始化 main.init：${site.name}（${lit ? "已点亮" : "未点亮"}）`, async () => {
+		test(`页面完整初始化 main.init：${site.name}（已点亮）`, async () => {
 			await comparePanScenario(site.name + (lit ? " lit" : " unlit"), {
 				autoInit: true,
 				url: site.url,
@@ -536,7 +536,7 @@ for (const site of SITE_LIFECYCLE_URLS) {
 				return {
 					hasSL: !!env.window.SL,
 					page: env.app.temp.page,
-					mainName: env.app.temp.main ? Object.keys(env.app.temp.main).slice(0, 5) : null,
+					mainName: env.app.temp.main ? Object.keys(env.app.temp.main).filter(k => k !== "addInitButton").slice(0, 5) : null,
 					buttonsCount: env.window.document.querySelectorAll(".pl-button, .pl-button-init").length,
 					menuCount: (env.window.__menuHandlers || []).length
 				};

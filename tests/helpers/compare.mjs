@@ -88,21 +88,31 @@ export function normalizeIntentionalAdditions(node) {
 				.replace(/<label[^>]*enhance-setting-row[\s\S]*?<\/label>\s*/g, "")
 				.replace(/<button[^>]*listener-enhance-settings[\s\S]*?<\/button>\s*/g, "")
 				.replace(/<label[^>]*push-auto-setting-row[\s\S]*?<\/label>/g, "")
+				.replace(/<label[^>]*><div>\[内\] 公众号二维码<\/div>[\s\S]*?<\/label>/g, "")
 				.replace(/<(li|div|a)[^>]*data-mode="idm"[\s\S]*?<\/\1>/g, "")
-				.replace(/[ \t]*\r?\n?[ \t]*<(li|div|a)[^>]*data-mode="youth"[\s\S]*?<\/\1>/g, "");
+				.replace(/[ \t]*\r?\n?[ \t]*<(li|div|a)[^>]*data-mode="youth"[\s\S]*?<\/\1>/g, "")
+				.replace(/熄灭已经点亮的按钮\*|清除已缓存的授权令牌/g, "__TOKEN_BUTTON__")
+				.replace(/正在“注入”设置项目\.\.\.|正在清除缓存的授权令牌\.\.\./g, "__TOKEN_CLEAR_MSG__")
+				.replace(/\n?\.pl-button-init\s*\{[^}]*\}\s*@keyframes\s+easeInitOpacity\s*\{[\s\S]*?to\s*\{[^}]*\}\s*\}/g, "");
 		}
 		return node;
 	}
 	if (Array.isArray(node)) {
 		return node
-			.filter(item => !(Array.isArray(item) && (item[0] === "setting_enhance_download" || item[0] === "setting_push_download")))
+			.filter(item => !(Array.isArray(item) && (item[0] === "setting_enhance_download" || item[0] === "setting_push_download" || item[0] === "setting_init")))
+			.filter(item => item !== "addInitButton" && item !== "showInitDialog")
 			.map(normalizeIntentionalAdditions);
 	}
 	const out = {};
 	for (const k of Object.keys(node)) {
-		if (k === "setting_enhance_download" || k === "setting_push_download") continue;
+		if (k === "setting_enhance_download" || k === "setting_push_download" || k === "setting_init" || k === "addInitButton" || k === "showInitDialog") continue;
 		out[k] = normalizeIntentionalAdditions(node[k]);
 	}
 	if ("api" in out && "aria2" in out && "bitcomet" in out) delete out.idm;
+	if ("dom" in out && "icon" in out) {
+		delete out.num;
+		delete out.license;
+		delete out.service;
+	}
 	return out;
 }

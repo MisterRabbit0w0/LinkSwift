@@ -67,21 +67,6 @@ export const $tcloud = {
 				element.prepend($button);
 			});
 		},
-		addInitButton() {
-			const $button = $(`<div class="tcloud-button pl-button-init">点我点亮</div>`);
-			$button.click(base.showInitDialog);
-			base.waitForKeyElements(config.$tcloud.mount.home, (element) => {
-				temp.page = temp.main.detectPage();
-				if ($(".pl-button-init").length > 0 || !temp.page || temp.page !== "home") return;
-				element.prepend($button);
-			});
-			base.waitForKeyElements(config.$tcloud.mount.share, (element) => {
-				temp.page = temp.main.detectPage();
-				if ($(".pl-button-init").length > 0 || !temp.page || temp.page !== "share") return;
-				$button.css({ "height": "28px", "border-radius": "15px" });
-				element.prepend($button);
-			});
-		},
 		async getToken() {
 			$doc.find(".loading-popup .loading-title").html(`令牌获取中`);
 			$doc.find(".loading-popup .swal2-html-container").html(`<div>正在获取状态~</div>`);
@@ -206,11 +191,7 @@ export const $tcloud = {
 		},
 		async initPanLinker() {
 			base.registerMenuCommand();
-			if (config.base.num === base.getValue("setting_init").code || config.base.license === base.getValue("setting_init").license) {
-				this.addButton();
-			} else {
-				this.addInitButton();
-			}
+			this.addButton();
 			this.getToken();
 		},
 	};

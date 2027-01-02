@@ -1,4 +1,5 @@
 import test from "node:test";
+import assert from "node:assert/strict";
 import { runOriginal, runRefactored } from "./helpers/harness.mjs";
 import { assertEqualAB, normalizeIntentionalAdditions } from "./helpers/compare.mjs";
 
@@ -87,38 +88,24 @@ test("全部设置/美化/调试/更新/主对话框与消息提示参数完全�
 	});
 });
 
-test("初始化点亮弹窗 preConfirm、直接注入与彩蛋分支等价（含 base64 彩蛋图片与 sleep 时序）", async () => {
-	await compareUiScenario("初始化弹窗回调与彩蛋分支一致性", { autoInit: false }, async (env) => {
-		const { base } = env.app;
-		base.initDefaultConfig();
-		const out = { preConfirm: [] };
-
-		// 1. preConfirm 多输入测试
-		const p = base.showInitDialog();
-		await p;
-		const raw1 = env.window.__swalRaw[env.window.__swalRaw.length - 1];
-		for (const val of ["", "   ", "123456", "114514", "1919810", "1145141919810", "  1919810  "]) {
-			try {
-				out.preConfirm.push([val, await raw1.preConfirm(val)]);
-			} catch (e) {
-				out.preConfirm.push([val, "ERR:" + e.message]);
-			}
-		}
-		env.window.Swal.close();
-
-		// 2. 点击“懒得输入”直接点亮（isDenied）
-		env.setSwalQueue([{ isDenied: true, isConfirmed: false }]);
-		const denyResult = await env.settle(base.showInitDialog(), 15000);
-		out.denyResult = denyResult;
-		out.afterDenyInit = base.getValue("setting_init");
-
-		// 3. 彩蛋数字确认分支（isConfirmed + value === "homo"）
-		env.setSwalQueue([{ isConfirmed: true, isDenied: false, value: "homo" }]);
-		const eggResult = await env.settle(base.showInitDialog(), 20000);
-		out.eggResult = eggResult;
-		out.afterEggInit = base.getValue("setting_init");
-		return out;
+test("前置点亮已移除：首次安装直接显示下载助手，无初始化/更新弹窗", async () => {
+	const env = await runRefactored({
+		autoInit: true,
+		url: "https://pan.quark.cn/list",
+		pageHtml: "<div class='btn-operate'><div class='btn-main'></div></div>",
+		storage: { setting_config_version: "1" }
 	});
+	try {
+		await env.tick(1000, 5);
+		const d = env.window.document;
+		assert.equal(typeof env.app.base.showInitDialog, "undefined", "初始化暗号弹窗已移除");
+		assert.equal(d.querySelectorAll(".pl-button").length, 1, "首次安装直接注入「下载助手」按钮");
+		assert.equal(d.querySelectorAll(".pl-button-init").length, 0, "不再出现「点我点亮」按钮");
+		assert.equal(env.getLogs().swalFire.length, 0, "首次安装不再强制弹出更新日志/初始化弹窗");
+		assert.equal(env.app.base.getValue("setting_init"), undefined, "不再写入 setting_init 激活状态");
+	} finally {
+		env.cleanup();
+	}
 });
 
 test("设置面板事件委托：RPC 增删改查/切换/测试、IDM 标识、主题色与开关、终端切换等价", async () => {
@@ -197,12 +184,12 @@ test("设置面板事件委托：RPC 增删改查/切换/测试、IDM 标识、�
 		termSel.val("lt").trigger("change");
 		steps.terminalAfterChange = base.getValue("setting_curl_terminal");
 
-		// 注销点亮（清除 token 并重置 setting_init，触发 reload）
+		// 清除缓存令牌（触发 reload）
 		$(".listener-unregister");
 		const unregBtn = $("<button class='listener-unregister'></button>").appendTo(w.document.body);
 		unregBtn.trigger("click");
 		await env.tick(500, 5);
-		steps.afterUnregister = { init: base.getValue("setting_init"), baiduToken: base.getValue("baidu_access_token"), quarkToken: base.getValue("quark_social_token") };
+		steps.afterUnregister = { baiduToken: base.getValue("baidu_access_token"), quarkToken: base.getValue("quark_social_token") };
 		return steps;
 	});
 });

@@ -106,22 +106,6 @@ export const $mcloud = {
 				element.prepend($button);
 			});
 		},
-		addInitButton() {
-			const $button = $(`<div class="pl-button-init"><span class="mcloud-btn">点我点亮</span></div>`);
-			$button.click(base.showInitDialog);
-			base.waitForKeyElements(config.$mcloud.mount.home, (element) => {
-				temp.page = temp.main.detectPage();
-				if ($(".pl-button-init").length > 0 || !temp.page || temp.page !== "home") return;
-				$button.addClass("mcloud-button");
-				element.prepend($button);
-			});
-			base.waitForKeyElements(config.$mcloud.mount.share, (element) => {
-				temp.page = temp.main.detectPage();
-				if ($(".pl-button-init").length > 0 || !temp.page || temp.page !== "share") return;
-				$button.addClass("mcloud-share-button").css({ "cursor": "pointer" });
-				element.prepend($button);
-			});
-		},
 		getRandomString(len) {
 			len = len || 16;
 			const $chars = "ABCDEFGHJKMNPQRSTWXYZabcdefhijkmnprstwxyz2345678";
@@ -305,11 +289,7 @@ export const $mcloud = {
 		},
 		async initPanLinker() {
 			base.registerMenuCommand();
-			if (config.base.num === base.getValue("setting_init").code || config.base.license === base.getValue("setting_init").license) {
-				this.addButton();
-			} else {
-				this.addInitButton();
-			}
+			this.addButton();
 			this.addPageListener();
 		},
 	};

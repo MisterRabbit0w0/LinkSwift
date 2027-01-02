@@ -127,71 +127,10 @@ export const buttonMethods = {
 			});
 		},
 
-		addInitButton() {
-			// 旧版主页
-			base.waitForKeyElements(config.$baidu.mount.home, (element) => {
-				temp.page = temp.main.detectPage();
-				if ($(".pl-button-init").length > 0 || !temp.page || temp.page !== "home") return;
-				const $button = $(`<div class="g-dropdown-button pl-button-init" style="opacity:0.5"><div style="color:#FFF;" class="g-button g-button-blue color-button"><span class="g-button-right"><em class="icon icon-download" style="color:#FFF;"></em><span class="text" style="width:60px;">点我点亮</span></span></div></div>`);
-				$button.click(base.showInitDialog);
-				element.prepend($button);
-			});
-			// 新版主页
-			base.waitForKeyElements(config.$baidu.mount.main, (element) => {
-				temp.page = temp.main.detectPage();
-				if ($(".pl-button-init").length > 0 || !temp.page || (temp.page !== "main" && temp.page !== "youth")) return;
-				const $button = $(`<div class="wp-s-agile-tool-bar__h-group pl-button-init">
-					<div class="wp-s-agile-tool-bar__h-action is-need-left-sep is-main color-button">
-						<button class="u-button nd-file-list-toolbar-action-item u-button--primary u-button--small is-round is-has-icon pl-button color-button" style="font-size:14px;font-weight:700">
-							<i class="u-icon u-icon-download"></i>
-							<span>点我点亮</span>
-						</button>
-					</div>
-				</div>`);
-				$button.click(base.showInitDialog);
-				element.prepend($button);
-			});
-			// 旧版分享
-			base.waitForKeyElements(config.$baidu.mount.share, (element) => {
-				temp.page = temp.main.detectPage();
-				if ($(".pl-button-init").length > 0 || !temp.page || temp.page !== "share") return;
-				const $button = $(`<a class="g-button tools-share-V20-btn save_btn pl-button-init color-button" href="javascript:;">
-					<span class="g-button-right">
-						<em class="icon icon-download" style="color:#FFF;line-height:27px"></em>
-						<span class="text" style="width:auto;">点我点亮</span>
-					</span>
-				</a>`)
-				$button.click(base.showInitDialog);
-				element.after($button);
-			});
-			// 新版分享
-			base.waitForKeyElements(config.$baidu.mount.share_v2, (element) => {
-				temp.page = temp.main.detectPage();
-				if ($(".pl-button-init").length > 0 || !temp.page || temp.page !== "share") return;
-				const $button = $(`<button class="wp-base-button wp-base-button--primary wp-base-button--middle pl-button-init color-button" style="width: 128px; min-width: 128px; height: 36px; padding: 0px; border-radius: 8px; font-size: 14px; font-weight: 500; line-height: 24px;">
-					<span class="wp-base-button__content" aria-hidden="true" style="width: 16px; height: 16px; font-size: 16px;"><svg aria-hidden="true"><use href="#wp-icon-download" xlink:href="#wp-icon-download"></use></svg></span>
-					<span class="wp-base-button__content">点我点亮</span>
-				</button>`);
-				base.waitForKeyElements(".wp-base-button.wp-base-button--primary.wp-base-button--middle", (element) => {
-					element[0].attributes.forEach(function (attr) {
-						if (attr?.name?.startsWith?.("data-v-")) $button.attr(attr.name, "");
-					});
-					element.find(".wp-base-button__content")?.[0].attributes.forEach(function (attr) {
-						if (attr?.name?.startsWith?.("data-v-")) $button.find(".wp-base-button__content").attr(attr.name, "");
-					});
-				}, true);
-				$button.click(base.showInitDialog);
-				element.append($button);
-			});
-		},
 
 		async initPanLinker() {
 			base.registerMenuCommand();
-			if (config.base.num === base.getValue("setting_init").code || config.base.license === base.getValue("setting_init").license) {
-				this.addButton();
-			} else {
-				this.addInitButton();
-			}
+			this.addButton();
 			this.addPageListener();
 		}
 };

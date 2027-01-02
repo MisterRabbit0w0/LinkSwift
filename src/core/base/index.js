@@ -80,7 +80,6 @@ export const base = {
 	getMirrorList: httpMethods.getMirrorList,
 	addPageListener: eventMethods.addPageListener,
 	addPanLinkerStyle: themeMethods.addPanLinkerStyle,
-	showInitDialog: dialogMethods.showInitDialog,
 	showMainDialog: dialogMethods.showMainDialog,
 	waitForKeyElements: eventMethods.waitForKeyElements
 };

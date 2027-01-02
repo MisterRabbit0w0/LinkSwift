@@ -67,17 +67,6 @@ import { $xunlei } from "../pans/xunlei.js";
 			// 运行绿化程序
 			if ("greenerPage" in temp.main) temp.main.greenerPage();
 
-			// 脚本更新后提示消息
-			const storedVersion = base.getValue("setting_init").version;
-			if (!storedVersion || base.isNewerVersion(info.version, storedVersion)) {
-				base.waitForKeyElements("body:not(.swal2-shown)", async () => {
-					await base.showUpdate();
-					const list = base.getValue("setting_init");
-					list.version = info.version;
-					base.setValue("setting_init", list);
-					return true;
-				}, true);
-			}
 			// 创建图标
 			temp.mount.append(SVG_SPRITE);
 		}

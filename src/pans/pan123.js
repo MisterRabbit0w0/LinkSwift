@@ -388,31 +388,6 @@ export const $123pan = {
 				element.append($button);
 			});
 		},
-		addInitButton() {
-			base.waitForKeyElements(config.$123pan.mount.home, (element) => {
-				temp.page = temp.main.detectPage();
-				if ($(".pl-button-init").length > 0 || !temp.page || temp.page !== "home") return;
-				const $button = $(`<button class="mfy-button upload-button pl-button-init color-button" style="user-select: text !important;">
-					<svg class="icon home-operator-icon-upload" aria-hidden="true"><use xlink:href="#general_download_16_1"></use></svg>
-					<span>点我点亮</span>
-				</button>`);
-				$button.addClass([...document.querySelector(`.mfy-button.upload-button[class^="mfy_h-button-module"]`)?.classList || []].filter(cls => /^mfy_h-button-module__[A-Za-z0-9_-]+$/.test(cls)).join(' '));
-				$button.find("svg").addClass([...document.querySelector(`[class^="icon"]`)?.classList || []].filter(cls => /^icon_[A-Za-z0-9]+$/.test(cls)).join(' '));
-				$button.click(base.showInitDialog);
-				element.prepend($button);
-			});
-			base.waitForKeyElements(config.$123pan.mount.share, (element) => {
-				temp.page = temp.main.detectPage();
-				if ($(".pl-button-init").length > 0 || !temp.page || temp.page !== "share") return;
-				const $button = $(`<button class="pl-button-init color-button" style="user-select: text !important;">
-					<svg class="icon" aria-hidden="true" style="color: rgb(255, 255, 255);"><use xlink:href="#general_download_16_1"></use></svg>
-					<span>点我点亮</span>
-				</button>`);
-				$button.addClass([...document.querySelector(`button[class*="mfy_h-button-module__primary"]`)?.classList || []].filter(cls => /^mfy_h-button-module__[A-Za-z0-9_-]+$/.test(cls)).join(' '));
-				$button.click(base.showInitDialog);
-				element.append($button);
-			});
-		},
 		detectPage() {
 			const path = location.pathname;
 			if (/^\/$/.test(path)) return "home";
@@ -421,10 +396,6 @@ export const $123pan = {
 		},
 		async initPanLinker() {
 			base.registerMenuCommand();
-			if (config.base.num === base.getValue("setting_init").code || config.base.license === base.getValue("setting_init").license) {
-				this.addButton();
-			} else {
-				this.addInitButton();
-			}
+			this.addButton();
 		},
 	};

@@ -133,24 +133,6 @@ export const $quark = {
 				element.append($button);
 			});
 		},
-		addInitButton() {
-			base.waitForKeyElements(config.$quark.mount.home, (element) => {
-				temp.page = temp.main.detectPage();
-				if ($(".pl-button-init").length > 0 || !temp.page || temp.page !== "home") return;
-				const $button = $(`<button class="ant-btn ant-btn-primary quark-button pl-button-init"><img class="btn-icon" src="${temp.main.svg}"><span>点我点亮</span></button>`);
-				$button.css({ "margin-right": "16px", "display": "inline-block" });
-				$button.click(base.showInitDialog);
-				element.prepend($button);
-			});
-			base.waitForKeyElements(config.$quark.mount.share, (element) => {
-				temp.page = temp.main.detectPage();
-				if ($(".pl-button-init").length > 0 || !temp.page || temp.page !== "share") return;
-				const $button = $(`<button class="ant-btn btn-file ant-btn-primary pl-button-init quark-button"><img class="btn-icon" src="${temp.main.svg}"><span>点我点亮</span></button>`);
-				$button.css({ "height": "36px", "margin-left": "16px", "border-radius": "6px", "display": "inline-block" });
-				$button.click(base.showInitDialog);
-				element.append($button);
-			});
-		},
 		async getSocialToken() {
 			const now = Date.now();
 			// 检查缓存的令牌
@@ -344,11 +326,7 @@ export const $quark = {
 		},
 		async initPanLinker() {
 			base.registerMenuCommand();
-			if (config.base.num === base.getValue("setting_init").code || config.base.license === base.getValue("setting_init").license) {
-				this.addButton();
-			} else {
-				this.addInitButton();
-			}
+			this.addButton();
 			this.addPageListener();
 		},
 	};

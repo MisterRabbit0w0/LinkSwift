@@ -430,16 +430,6 @@ body.swal2-shown:not(.swal2-no-backdrop, .swal2-toast-shown) ::-webkit-scrollbar
 	transition: opacity 0.2s cubic-bezier(0.23, 1, 0.32, 1), transform 0.2s cubic-bezier(0.23, 1, 0.32, 1); /* Ant Design */
 }
 
-.pl-button-init {
-	opacity: 0.5;
-	animation: easeInitOpacity 1.2s 5;
-	animation-fill-mode: forwards
-}
-@keyframes easeInitOpacity {
-	from { opacity: 0.5 }
-	50% { opacity: 1 }
-	to { opacity: 0.5 }
-}
 
 .pl-dropdown-menu {
 	position: absolute;
